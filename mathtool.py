@@ -1,6 +1,7 @@
 import sys
 import math
 from calc import equation
+from cli import build_parser
 
 MAX_VALUE = 10000
 
@@ -59,12 +60,6 @@ def convert_to_int(a_str, b_str, c_str):
         print("ОШИБКА: коэффициент не является целым числом", file=sys.stderr)
         sys.exit(1)
     return a, b, c
-
-
-
-
-
-
 
 
 def main():
