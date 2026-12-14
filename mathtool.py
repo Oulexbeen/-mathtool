@@ -5,43 +5,9 @@ from cli import build_parser
 
 MAX_VALUE = 10000
 
-HELP_TEXT = """mathtool - решение уравнений вида A*x^2 + B*x + C = 0
 
-Использование для macOS:
-  python3 mathtool.py                       вывод справки
-  python3 mathtool.py --help                 вывод справки
-  python3 mathtool.py solve                  ввод коэффициентов с клавиатуры
-  python3 mathtool.py solve -a 1 -b -3 -c 2  решение с заданными коэффициентами
 
-Коэффициенты A, B, C - целые числа, по модулю не превышающие 10000.
 
-Использование для windows:
-  python mathtool.py                       вывод справки
-  python mathtool.py --help                 вывод справки
-  python mathtool.py solve                  ввод коэффициентов с клавиатуры
-  python mathtool.py solve -a 1 -b -3 -c 2  решение с заданными коэффициентами
-
-Коэффициенты A, B, C - целые числа, по модулю не превышающие 10000."""
-
-def parse_arguments():
-    args = sys.argv[1:]
-
-    if len(args) == 0 or args[0] == "--help":
-        print(HELP_TEXT)
-        sys.exit(0)
-
-    if args[0] != "solve":
-        print("ОШИБКА: неизвестная команда", file=sys.stderr)
-        sys.exit(1)
-
-    if len(args) == 1:
-        return None
-
-    if len(args) == 7 and args[1] == "-a" and args[3] == "-b" and args[5] == "-c":
-        return args[2], args[4], args[6]
-
-    print("ОШИБКА: неверный набор параметров", file=sys.stderr)
-    sys.exit(1)
 
 
 def read_from_keyboard():
@@ -63,14 +29,27 @@ def convert_to_int(a_str, b_str, c_str):
 
 
 def main():
-    parsed = parse_arguments()
+    parser = build_parser()
+    args = parser.parse_args(sys.argv[1:])
 
-    if parsed is None:
+    if args.command is None:
+        parser.print_help()
+        sys.exit(0)
+
+    if args.command != "solve":
+        print("ОШИБКА: команда пока не реализована", file=sys.stderr)
+        sys.exit(1)
+
+    if args.a is None and args.b is None and args.c is None:
         a_str, b_str, c_str = read_from_keyboard()
-    else:
-        a_str, b_str, c_str = parsed
+        a, b, c = convert_to_int(a_str, b_str, c_str)
 
-    a, b, c = convert_to_int(a_str, b_str, c_str)
+    elif args.a is None or args.b is None or args.c is None:
+        print("ОШИБКА: необходимо указать все три коэффициента", file=sys.stderr)
+        sys.exit(1)
+
+    else:
+        a, b, c = args.a, args.b, args.c
 
     try:
         equation.check_coefficients(a, b, c)
