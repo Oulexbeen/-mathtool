@@ -1,5 +1,6 @@
 import sys
 import math
+from calc import equation
 
 MAX_VALUE = 10000
 
@@ -60,38 +61,10 @@ def convert_to_int(a_str, b_str, c_str):
     return a, b, c
 
 
-def check_range(a, b, c):
-    if abs(a) > MAX_VALUE or abs(b) > MAX_VALUE or abs(c) > MAX_VALUE:
-        print("ОШИБКА: значение вне допустимого диапазона", file=sys.stderr)
-        sys.exit(1)
 
 
-def solve_linear(b, c):
-    if b != 0:
-        print("Уравнение линейное")
-        x = -c / b
-        print(f"x = {x:.3f}")
-    else:
-        print("ОШИБКА: это не уравнение, неизвестное отсутствует", file=sys.stderr)
-        sys.exit(1)
 
 
-def solve_quadratic(a, b, c):
-    print("Уравнение квадратное")
-
-    d = b * b - 4 * a * c
-    print(f"D = {d}")
-
-    if d > 0:
-        x1 = (-b + math.sqrt(d)) / (2 * a)
-        x2 = (-b - math.sqrt(d)) / (2 * a)
-        print(f"x1 = {x1:.3f}")
-        print(f"x2 = {x2:.3f}")
-    elif d == 0:
-        x = -b / (2 * a)
-        print(f"x = {x:.3f}")
-    else:
-        print("Действительных корней нет")
 
 
 def main():
@@ -103,12 +76,27 @@ def main():
         a_str, b_str, c_str = parsed
 
     a, b, c = convert_to_int(a_str, b_str, c_str)
-    check_range(a, b, c)
 
-    if a == 0:
-        solve_linear(b, c)
+    try:
+        equation.check_coefficients(a, b, c)
+    except ValueError as error:
+        print(f"ОШИБКА: {error}", file=sys.stderr)
+        sys.exit(1)
+
+    kind, d, roots = equation.solve(a, b, c)
+
+    print(f"Уравнение {kind}")
+
+    if d is not None:
+        print(f"D = {d}")
+
+    if len(roots) == 2:
+        print(f"x1 = {roots[0]:.3f}")
+        print(f"x2 = {roots[1]:.3f}")
+    elif len(roots) == 1:
+        print(f"x = {roots[0]:.3f}")
     else:
-        solve_quadratic(a, b, c)
+        print("Действительных корней нет")
 
     sys.exit(0)
 
