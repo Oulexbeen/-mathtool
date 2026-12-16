@@ -1,6 +1,6 @@
 import sys
 import math
-from calc import equation
+from calc import equation, stats
 from cli import build_parser
 
 MAX_VALUE = 10000
@@ -26,6 +26,20 @@ def convert_to_int(a_str, b_str, c_str):
         raise ValueError("коэффициент не является целым числом")
 
     return a, b, c
+
+def read_numbers(source):
+    values = []
+
+    for line in source:
+        for word in line.split():
+            try:
+                value = float(word)
+            except ValueError:
+                raise ValueError(f"{word} не является числом")
+
+            values.append(value)
+
+    return values
 
 
 
@@ -59,6 +73,19 @@ def handle_solve(args):
 
     return 0
 
+def handle_stats(args):
+    if args.input is not None:
+        with open(args.input, encoding="utf-8-sig") as handle:
+            values = read_numbers(handle)
+    else:
+        values = read_numbers(sys.stdin)
+
+    stats.check_values(values)
+
+    print(values)
+
+    return 0
+
 def main(argv):
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -70,6 +97,9 @@ def main(argv):
     try:
         if args.command == "solve":
             return handle_solve(args)
+
+        elif args.command == "stats":
+            return handle_stats(args)
 
         raise ValueError("команда пока не реализована")
 
