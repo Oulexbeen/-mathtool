@@ -1,5 +1,5 @@
 import argparse
-from calc import series
+from calc import series, integration
 
 
 def build_parser():
@@ -55,7 +55,12 @@ def build_parser():
         allow_abbrev=False
     )
 
-    integrate_parser.add_argument("--func", required=True, help="Название функции")
+    integrate_parser.add_argument(
+    "--func",
+    required=True,
+    choices=sorted(integration.FUNCTIONS),
+    help="Название функции"
+)
     integrate_parser.add_argument("--from", dest="start", type=float, required=True, help="Нижний предел")
     integrate_parser.add_argument("--to", type=float, required=True, help="Верхний предел")
     integrate_parser.add_argument("--steps", type=int, required=True, help="Количество шагов")

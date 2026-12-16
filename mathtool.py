@@ -1,6 +1,6 @@
 import sys
 import math
-from calc import equation, stats, series
+from calc import equation, stats, series, integration
 from cli import build_parser
 
 MAX_VALUE = 10000
@@ -127,7 +127,31 @@ def handle_series(args):
     return 0
 
 
+
+def handle_integrate(args):
+    """Обрабатывает команду численного интегрирования."""
+    function, formula, low, high, inclusive = (
+        integration.FUNCTIONS[args.func]
+    )
+
+    a = args.start
+    b = args.to
+    steps = args.steps
+
+    integration.check_parameters(
+        a, b, steps, low, high, inclusive
+    )
+
+    result = integration.integrate(function, a, b, steps)
+
+    print(formula)
+    print(f"Значение интеграла: {result:.{integration.DIGITS}f}")
+
+    return 0
+
+
 def main(argv):
+    """Разбирает параметры и вызывает обработчик команды."""
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -145,7 +169,8 @@ def main(argv):
         elif args.command == "series":
             return handle_series(args)
 
-        raise ValueError("команда пока не реализована")
+        elif args.command == "integrate":
+            return handle_integrate(args)
 
     except (ValueError, OSError) as error:
         print(f"ОШИБКА: {error}", file=sys.stderr)
@@ -154,3 +179,5 @@ def main(argv):
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
