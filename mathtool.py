@@ -23,39 +23,24 @@ def convert_to_int(a_str, b_str, c_str):
         b = int(b_str)
         c = int(c_str)
     except ValueError:
-        print("ОШИБКА: коэффициент не является целым числом", file=sys.stderr)
-        sys.exit(1)
+        raise ValueError("коэффициент не является целым числом")
+
     return a, b, c
 
 
-def main():
-    parser = build_parser()
-    args = parser.parse_args(sys.argv[1:])
 
-    if args.command is None:
-        parser.print_help()
-        sys.exit(0)
-
-    if args.command != "solve":
-        print("ОШИБКА: команда пока не реализована", file=sys.stderr)
-        sys.exit(1)
-
+def handle_solve(args):
     if args.a is None and args.b is None and args.c is None:
         a_str, b_str, c_str = read_from_keyboard()
         a, b, c = convert_to_int(a_str, b_str, c_str)
 
     elif args.a is None or args.b is None or args.c is None:
-        print("ОШИБКА: необходимо указать все три коэффициента", file=sys.stderr)
-        sys.exit(1)
+        raise ValueError("необходимо указать все три коэффициента")
 
     else:
         a, b, c = args.a, args.b, args.c
 
-    try:
-        equation.check_coefficients(a, b, c)
-    except ValueError as error:
-        print(f"ОШИБКА: {error}", file=sys.stderr)
-        sys.exit(1)
+    equation.check_coefficients(a, b, c)
 
     kind, d, roots = equation.solve(a, b, c)
 
@@ -72,8 +57,26 @@ def main():
     else:
         print("Действительных корней нет")
 
-    sys.exit(0)
+    return 0
+
+def main(argv):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command is None:
+        parser.print_help()
+        return 0
+
+    try:
+        if args.command == "solve":
+            return handle_solve(args)
+
+        raise ValueError("команда пока не реализована")
+
+    except (ValueError, OSError) as error:
+        print(f"ОШИБКА: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))
