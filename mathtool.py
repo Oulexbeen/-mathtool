@@ -164,6 +164,61 @@ def handle_integrate(args):
 
     return 0
 
+# Чтение и запись массивов
+
+def read_array(path=None):
+    """Читает массив целых чисел из файла или с клавиатуры."""
+
+    if path is not None:
+        with open(path, encoding="utf-8-sig") as file:
+            text = file.read()
+    else:
+        print(
+            "Введите целые числа. Для завершения введите пустую строку.",
+            file=sys.stderr
+        )
+
+        lines = []
+
+        while True:
+            try:
+                line = input()
+            except EOFError:
+                break
+
+            if not line.strip():
+                break
+
+            lines.append(line)
+
+        text = " ".join(lines)
+
+    values = []
+
+    for word in text.replace(",", " ").split():
+        try:
+            values.append(int(word))
+        except ValueError:
+            raise ValueError(f"{word} не является целым числом")
+
+    arrays.check_values(values)
+
+    return values
+
+
+def write_array(values, path=None):
+    """Выводит массив на экран или записывает его в файл."""
+
+    text = " ".join(str(value) for value in values)
+
+    if path is not None:
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(text + "\n")
+
+        print(f"Записано элементов: {len(values)} в файл {path}")
+    else:
+        print(text)
+
 
 
 def handle_fill(args):
