@@ -11,6 +11,7 @@ MAX_VALUE = 10000
 
 
 def read_from_keyboard():
+    """Получает коэффициенты уравнения с клавиатуры."""
     a_str = input("Введите A: ")
     b_str = input("Введите B: ")
     c_str = input("Введите C: ")
@@ -18,6 +19,7 @@ def read_from_keyboard():
 
 
 def convert_to_int(a_str, b_str, c_str):
+    """Преобразует коэффициенты в целые числа."""
     try:
         a = int(a_str)
         b = int(b_str)
@@ -28,6 +30,7 @@ def convert_to_int(a_str, b_str, c_str):
     return a, b, c
 
 def read_numbers(source):
+    """Читает вещественные числа из заданного потока."""
     values = []
 
     for line in source:
@@ -44,12 +47,13 @@ def read_numbers(source):
 
 
 def handle_solve(args):
+    """Обрабатывает команду решения уравнения."""
     if args.a is None and args.b is None and args.c is None:
         a_str, b_str, c_str = read_from_keyboard()
         a, b, c = convert_to_int(a_str, b_str, c_str)
 
     elif args.a is None or args.b is None or args.c is None:
-        raise ValueError("необходимо указать все три коэффициента")
+        raise ValueError("укажите все три коэффициента либо ни одного")
 
     else:
         a, b, c = args.a, args.b, args.c
@@ -73,9 +77,9 @@ def handle_solve(args):
 
     return 0
 
-
+# Таблица статистических показателей и форматов вывода
 REPORT = [
-    ("Количество", len, "d"),
+    ("Количество", stats.count, "d"),
     ("Сумма", stats.total, ".3f"),
     ("Ср. арифм.", stats.mean, ".3f"),
     ("Сумма кв.", stats.sum_squares, ".3f"),
@@ -90,15 +94,24 @@ REPORT = [
 ]
 
 
+
 def handle_stats(args):
+    """Обрабатывает команду вычисления статистики."""
+
+    # Получение исходных данных
     if args.input is not None:
-        with open(args.input, encoding="utf-8-sig") as handle:
-            values = read_numbers(handle)
+        try:
+            with open(args.input, encoding="utf-8-sig") as handle:
+                values = read_numbers(handle)
+        except OSError:
+            raise OSError("файл не открывается")
     else:
         values = read_numbers(sys.stdin)
 
+    # Проверка последовательности
     stats.check_values(values)
 
+    # Вычисление и вывод показателей
     for label, function, form in REPORT:
         value = function(values)
 
@@ -111,7 +124,9 @@ def handle_stats(args):
 
 
 
+
 def handle_series(args):
+    """Обрабатывает команду суммирования ряда."""
     term, formula = series.FORMULAS[args.func]
 
     if args.terms is not None:

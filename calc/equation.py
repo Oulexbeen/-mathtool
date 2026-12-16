@@ -4,6 +4,7 @@ MAX_VALUE = 10000
 
 
 def check_coefficients(coefficients):
+    """Проверяет допустимость коэффициентов уравнения."""
     for name, value in coefficients.items():
         if abs(value) > MAX_VALUE:
             raise ValueError(
@@ -14,6 +15,7 @@ def check_coefficients(coefficients):
         raise ValueError("это не уравнение, неизвестное отсутствует")
 
 def solve(a, b, c):
+    """Возвращает тип уравнения, дискриминант и список корней."""
     if a == 0:
         x = -c / b
         return "линейное", None, [x]

@@ -13,7 +13,7 @@ def f_root(x):
     """Вычисляет значение функции root."""
     return math.sqrt(x ** 2 + 1)
 
-
+# Таблица функций и допустимых промежутков
 FUNCTIONS = {
     "ratio": (
         f_ratio,
