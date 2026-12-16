@@ -1,7 +1,11 @@
+
+import random
+
 MIN_VALUE = -100
 MAX_VALUE = 100
 MAX_COUNT = 1_000_000
 MAX_SEARCH = 1000
+
 
 def check_values(values):
     """Проверяет количество и диапазон элементов массива."""
@@ -16,3 +20,27 @@ def check_values(values):
             raise ValueError(
                 f"элемент вне диапазона {MIN_VALUE}..{MAX_VALUE}"
             )
+
+
+def check_generation(count, low, high):
+    """Проверяет параметры генерации массива."""
+
+    if not 1 <= count <= MAX_COUNT:
+        raise ValueError(
+            f"количество элементов вне диапазона 1..{MAX_COUNT}"
+        )
+
+    if not MIN_VALUE <= low <= high <= MAX_VALUE:
+        raise ValueError("недопустимые границы генерации")
+
+
+def generate(count, low=MIN_VALUE, high=MAX_VALUE, seed=None):
+    """Возвращает список случайных целых чисел."""
+
+    random.seed(seed)
+    values = []
+
+    for i in range(count):
+        values.append(random.randint(low, high))
+
+    return values

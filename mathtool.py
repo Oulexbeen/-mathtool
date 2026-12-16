@@ -221,9 +221,22 @@ def write_array(values, path=None):
 
 
 
+
 def handle_fill(args):
     """Обрабатывает команду генерации массива."""
-    raise ValueError("команда пока не реализована")
+
+    arrays.check_generation(
+        args.count, args.min, args.max
+    )
+
+    values = arrays.generate(
+        args.count, args.min, args.max, args.seed
+    )
+
+    write_array(values, args.output)
+
+    return 0
+
 
 
 def handle_sort(args):
