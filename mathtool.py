@@ -73,6 +73,23 @@ def handle_solve(args):
 
     return 0
 
+
+REPORT = [
+    ("Количество", len, "d"),
+    ("Сумма", stats.total, ".3f"),
+    ("Ср. арифм.", stats.mean, ".3f"),
+    ("Сумма кв.", stats.sum_squares, ".3f"),
+    ("Ср. кв.", stats.rms, ".3f"),
+    ("Дисперсия", stats.variance, ".3f"),
+    ("СКО", stats.rms_deviation, ".3f"),
+    ("Станд. откл.", stats.std_deviation, ".3f"),
+    ("Наименьшее", stats.minimum, ".3f"),
+    ("Наибольшее", stats.maximum, ".3f"),
+    ("Положительных", stats.count_positive, "d"),
+    ("Отрицательных", stats.count_negative, "d"),
+]
+
+
 def handle_stats(args):
     if args.input is not None:
         with open(args.input, encoding="utf-8-sig") as handle:
@@ -82,9 +99,16 @@ def handle_stats(args):
 
     stats.check_values(values)
 
-    print(values)
+    for label, function, form in REPORT:
+        value = function(values)
+
+        if value is None:
+            print(f"{label}: НЕ СУЩЕСТВУЕТ")
+        else:
+            print(f"{label}: {value:{form}}")
 
     return 0
+
 
 def main(argv):
     parser = build_parser()
