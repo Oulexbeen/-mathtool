@@ -26,7 +26,22 @@ def bubble(values, descending=False):
             break
 
 
+def selection(values, descending=False):
+    """Сортирует массив методом выбора."""
+    n = len(values)
+
+    for i in range(n - 1):
+        best = i
+
+        for j in range(i + 1, n):
+            if out_of_order(values[best], values[j], descending):
+                best = j
+
+        values[i], values[best] = values[best], values[i]
+
+
 # Таблица доступных сортировок
 METHODS = {
     "bubble": bubble,
+    "selection": selection,
 }
