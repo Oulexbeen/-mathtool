@@ -239,9 +239,22 @@ def handle_fill(args):
 
 
 
+
 def handle_sort(args):
     """Обрабатывает команду сортировки массива."""
-    raise ValueError("команда пока не реализована")
+
+    values = read_array(args.input)
+
+    method = sorting.METHODS[args.method]
+    descending = args.order == "desc"
+
+    method(values, descending)
+
+    write_array(values, args.output)
+
+    print("Массив отсортирован.")
+
+    return 0
 
 
 def handle_search(args):
