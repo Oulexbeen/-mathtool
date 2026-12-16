@@ -1,6 +1,6 @@
 import sys
 import math
-from calc import equation, stats, series, integration
+from calc import equation, stats, series, integration, arrays, sorting
 from cli import build_parser
 
 MAX_VALUE = 10000
@@ -165,6 +165,34 @@ def handle_integrate(args):
     return 0
 
 
+
+def handle_fill(args):
+    """Обрабатывает команду генерации массива."""
+    raise ValueError("команда пока не реализована")
+
+
+def handle_sort(args):
+    """Обрабатывает команду сортировки массива."""
+    raise ValueError("команда пока не реализована")
+
+
+def handle_search(args):
+    """Обрабатывает команду двоичного поиска."""
+    raise ValueError("команда пока не реализована")
+
+
+# Таблица обработчиков команд
+HANDLERS = {
+    "solve": handle_solve,
+    "stats": handle_stats,
+    "series": handle_series,
+    "integrate": handle_integrate,
+    "fill": handle_fill,
+    "sort": handle_sort,
+    "search": handle_search,
+}
+
+
 def main(argv):
     """Разбирает параметры и вызывает обработчик команды."""
     parser = build_parser()
@@ -175,17 +203,7 @@ def main(argv):
         return 0
 
     try:
-        if args.command == "solve":
-            return handle_solve(args)
-
-        elif args.command == "stats":
-            return handle_stats(args)
-
-        elif args.command == "series":
-            return handle_series(args)
-
-        elif args.command == "integrate":
-            return handle_integrate(args)
+        return HANDLERS[args.command](args)
 
     except (ValueError, OSError) as error:
         print(f"ОШИБКА: {error}", file=sys.stderr)

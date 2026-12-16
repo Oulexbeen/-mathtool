@@ -1,5 +1,5 @@
 import argparse
-from calc import series, integration
+from calc import series, integration, arrays, sorting
 
 
 def build_parser():
@@ -66,5 +66,55 @@ def build_parser():
     integrate_parser.add_argument("--from", dest="start", type=float, required=True, help="Нижний предел")
     integrate_parser.add_argument("--to", type=float, required=True, help="Верхний предел")
     integrate_parser.add_argument("--steps", type=int, required=True, help="Количество шагов")
+
+
+
+
+    # Команда fill
+    fill_parser = subparsers.add_parser(
+        "fill",
+        help="Генерация массива",
+        allow_abbrev=False
+    )
+
+    fill_parser.add_argument("-c", "--count", type=int, required=True)
+    fill_parser.add_argument("--min", type=int, default=arrays.MIN_VALUE)
+    fill_parser.add_argument("--max", type=int, default=arrays.MAX_VALUE)
+    fill_parser.add_argument("--seed", type=int)
+    fill_parser.add_argument("-o", "--output")
+
+    # Команда sort
+    sort_parser = subparsers.add_parser(
+        "sort",
+        help="Сортировка массива",
+        allow_abbrev=False
+    )
+
+    sort_parser.add_argument(
+        "-m", "--method",
+        choices=sorted(sorting.METHODS),
+        required=True
+    )
+
+    sort_parser.add_argument(
+        "--order",
+        choices=["asc", "desc"],
+        default="asc"
+    )
+
+    sort_parser.add_argument("-i", "--input")
+    sort_parser.add_argument("-o", "--output")
+
+    # Команда search
+    search_parser = subparsers.add_parser(
+        "search",
+        help="Двоичный поиск",
+        allow_abbrev=False
+    )
+
+    search_parser.add_argument("-v", "--value", type=int, required=True)
+    search_parser.add_argument("-i", "--input")
+
+    
 
     return parser
