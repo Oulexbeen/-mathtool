@@ -1,6 +1,6 @@
 import sys
 import math
-from calc import equation, stats
+from calc import equation, stats, series
 from cli import build_parser
 
 MAX_VALUE = 10000
@@ -54,7 +54,7 @@ def handle_solve(args):
     else:
         a, b, c = args.a, args.b, args.c
 
-    equation.check_coefficients(a, b, c)
+    equation.check_coefficients({"A": a, "B": b, "C": c})
 
     kind, d, roots = equation.solve(a, b, c)
 
@@ -110,6 +110,23 @@ def handle_stats(args):
     return 0
 
 
+
+def handle_series(args):
+    term, formula = series.FORMULAS[args.func]
+
+    if args.terms is not None:
+        count = args.terms
+        result = series.sum_by_terms(term, count)
+    else:
+        result, count = series.sum_by_eps(term, args.eps)
+
+    print(formula)
+    print(f"Слагаемых: {count}")
+    print(f"Сумма ряда: {result:.{series.DIGITS}f}")
+
+    return 0
+
+
 def main(argv):
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -124,6 +141,9 @@ def main(argv):
 
         elif args.command == "stats":
             return handle_stats(args)
+
+        elif args.command == "series":
+            return handle_series(args)
 
         raise ValueError("команда пока не реализована")
 

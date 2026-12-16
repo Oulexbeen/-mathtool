@@ -1,4 +1,5 @@
 import argparse
+from calc import series
 
 
 def build_parser():
@@ -35,7 +36,12 @@ def build_parser():
         allow_abbrev=False
     )
 
-    series_parser.add_argument("--func", required=True, help="Название ряда")
+    series_parser.add_argument(
+    "--func",
+    required=True,
+    choices=sorted(series.FORMULAS),
+    help="Название ряда"
+)
 
     group = series_parser.add_mutually_exclusive_group(required=True)
 
