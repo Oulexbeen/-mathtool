@@ -32,3 +32,2771 @@
     Ожидается: сообщение об ошибке "неверный набор параметров" в stderr, код возврата 1
     (неизвестный флаг -x вместо -a)
 
+
+Лабораторная работа № 2 — тесты приложения mathtool
+
+Команды для macOS (zsh), из корня проекта.
+Ожидаемый вывод составлен по согласованному коду и требованиям методички.
+Справка и ошибки argparse получены на Python 3.13.5 из воспроизведённого разборщика; на другой версии они могут отличаться. Перед сдачей сверить их с локальной версией.
+<пусто> означает отсутствие данных или вывода. Код возврата проверяется командой echo $? сразу после запуска.
+Данные в поле stdin для конвейеров уже включены в команду. Два интерактивных теста solve вводятся вручную.
+
+Тест 01
+Команда: python3 mathtool.py
+stdin: <пусто>
+stdout:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+
+Расчёты над уравнениями и числовыми последовательностями
+
+positional arguments:
+  {solve,stats,series,integrate}
+    solve               Решение уравнения
+    stats               Показатели последовательности
+    series              Вычисление суммы ряда
+    integrate           Численное интегрирование
+
+options:
+  -h, --help            show this help message and exit
+stderr: <пусто>
+Код возврата: 0
+
+Тест 02
+Команда: python3 mathtool.py --help
+stdin: <пусто>
+stdout:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+
+Расчёты над уравнениями и числовыми последовательностями
+
+positional arguments:
+  {solve,stats,series,integrate}
+    solve               Решение уравнения
+    stats               Показатели последовательности
+    series              Вычисление суммы ряда
+    integrate           Численное интегрирование
+
+options:
+  -h, --help            show this help message and exit
+stderr: <пусто>
+Код возврата: 0
+
+Тест 03
+Команда: python3 mathtool.py solve --help
+stdin: <пусто>
+stdout:
+usage: mathtool solve [-h] [-a A] [-b B] [-c C]
+
+options:
+  -h, --help  show this help message and exit
+  -a A        Коэффициент A
+  -b B        Коэффициент B
+  -c C        Коэффициент C
+stderr: <пусто>
+Код возврата: 0
+
+Тест 04
+Команда: python3 mathtool.py stats --help
+stdin: <пусто>
+stdout:
+usage: mathtool stats [-h] [--input INPUT]
+
+options:
+  -h, --help     show this help message and exit
+  --input INPUT  Имя входного файла
+stderr: <пусто>
+Код возврата: 0
+
+Тест 05
+Команда: python3 mathtool.py series --help
+stdin: <пусто>
+stdout:
+usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
+
+options:
+  -h, --help            show this help message and exit
+  --func {sqplus,third}
+                        Название ряда
+  --terms TERMS         Количество слагаемых
+  --eps EPS             Точность вычисления
+stderr: <пусто>
+Код возврата: 0
+
+Тест 06
+Команда: python3 mathtool.py integrate --help
+stdin: <пусто>
+stdout:
+usage: mathtool integrate [-h] --func {ratio,root} --from START --to TO
+                          --steps STEPS
+
+options:
+  -h, --help           show this help message and exit
+  --func {ratio,root}  Название функции
+  --from START         Нижний предел
+  --to TO              Верхний предел
+  --steps STEPS        Количество шагов
+stderr: <пусто>
+Код возврата: 0
+
+Тест 07
+Команда: python3 mathtool.py badcmd
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: argument command: invalid choice: 'badcmd' (choose from solve, stats, series, integrate)
+Код возврата: 2
+
+Тест 08
+Команда: python3 mathtool.py solve -x 1 -b -3 -c 2
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: -x 1
+Код возврата: 2
+
+Тест 09
+Команда: python3 mathtool.py solve -a
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool solve [-h] [-a A] [-b B] [-c C]
+mathtool solve: error: argument -a: expected one argument
+Код возврата: 2
+
+Тест 10
+Команда: python3 mathtool.py solve -a 1 -b -3 -c 2 extra
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: extra
+Код возврата: 2
+
+Тест 11
+Команда: python3 mathtool.py solve -a abc -b 1 -c 1
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool solve [-h] [-a A] [-b B] [-c C]
+mathtool solve: error: argument -a: invalid int value: 'abc'
+Код возврата: 2
+
+Тест 12
+Команда: python3 mathtool.py stats --unknown
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: --unknown
+Код возврата: 2
+
+Тест 13
+Команда: python3 mathtool.py stats --input
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool stats [-h] [--input INPUT]
+mathtool stats: error: argument --input: expected one argument
+Код возврата: 2
+
+Тест 14
+Команда: python3 mathtool.py stats extra
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: extra
+Код возврата: 2
+
+Тест 15
+Команда: python3 mathtool.py stats --inp numbers.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: --inp numbers.txt
+Код возврата: 2
+
+Тест 16
+Команда: python3 mathtool.py series --func unknown --terms 6
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
+mathtool series: error: argument --func: invalid choice: 'unknown' (choose from sqplus, third)
+Код возврата: 2
+
+Тест 17
+Команда: python3 mathtool.py series --func sqplus --unknown 1 --terms 6
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: --unknown 1
+Код возврата: 2
+
+Тест 18
+Команда: python3 mathtool.py series --func sqplus --terms
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
+mathtool series: error: argument --terms: expected one argument
+Код возврата: 2
+
+Тест 19
+Команда: python3 mathtool.py series --func sqplus --terms 6 extra
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: extra
+Код возврата: 2
+
+Тест 20
+Команда: python3 mathtool.py series --func sqplus --te 6
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
+mathtool series: error: one of the arguments --terms --eps is required
+Код возврата: 2
+
+Тест 21
+Команда: python3 mathtool.py series --func sqplus --terms 6 --eps 0.0001
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
+mathtool series: error: argument --eps: not allowed with argument --terms
+Код возврата: 2
+
+Тест 22
+Команда: python3 mathtool.py series --func sqplus
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
+mathtool series: error: one of the arguments --terms --eps is required
+Код возврата: 2
+
+Тест 23
+Команда: python3 mathtool.py series --terms 6
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool series [-h] --func {sqplus,third} (--terms TERMS | --eps EPS)
+mathtool series: error: the following arguments are required: --func
+Код возврата: 2
+
+Тест 24
+Команда: python3 mathtool.py integrate --func unknown --from 0 --to 20 --steps 10
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool integrate [-h] --func {ratio,root} --from START --to TO
+                          --steps STEPS
+mathtool integrate: error: argument --func: invalid choice: 'unknown' (choose from ratio, root)
+Код возврата: 2
+
+Тест 25
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 10 --unknown 1
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: --unknown 1
+Код возврата: 2
+
+Тест 26
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool integrate [-h] --func {ratio,root} --from START --to TO
+                          --steps STEPS
+mathtool integrate: error: argument --steps: expected one argument
+Код возврата: 2
+
+Тест 27
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 10 extra
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool [-h] {solve,stats,series,integrate} ...
+mathtool: error: unrecognized arguments: extra
+Код возврата: 2
+
+Тест 28
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool integrate [-h] --func {ratio,root} --from START --to TO
+                          --steps STEPS
+mathtool integrate: error: the following arguments are required: --steps
+Код возврата: 2
+
+Тест 29
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --ste 10
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+usage: mathtool integrate [-h] --func {ratio,root} --from START --to TO
+                          --steps STEPS
+mathtool integrate: error: the following arguments are required: --steps
+Код возврата: 2
+
+Тест 30
+Команда: python3 mathtool.py solve -a 1 -b -3 -c 2
+stdin: <пусто>
+stdout:
+Уравнение квадратное
+D = 1
+x1 = 2.000
+x2 = 1.000
+stderr: <пусто>
+Код возврата: 0
+
+Тест 31
+Команда: python3 mathtool.py solve -c 2 -a 1 -b -3
+stdin: <пусто>
+stdout:
+Уравнение квадратное
+D = 1
+x1 = 2.000
+x2 = 1.000
+stderr: <пусто>
+Код возврата: 0
+
+Тест 32
+Команда: python3 mathtool.py solve -a 1 -b -2 -c 1
+stdin: <пусто>
+stdout:
+Уравнение квадратное
+D = 0
+x = 1.000
+stderr: <пусто>
+Код возврата: 0
+
+Тест 33
+Команда: python3 mathtool.py solve -a 1 -b 0 -c 5
+stdin: <пусто>
+stdout:
+Уравнение квадратное
+D = -20
+Действительных корней нет
+stderr: <пусто>
+Код возврата: 0
+
+Тест 34
+Команда: python3 mathtool.py solve -a 0 -b 2 -c -5
+stdin: <пусто>
+stdout:
+Уравнение линейное
+x = 2.500
+stderr: <пусто>
+Код возврата: 0
+
+Тест 35
+Команда: python3 mathtool.py solve -a 1 -b 0 -c -2
+stdin: <пусто>
+stdout:
+Уравнение квадратное
+D = 8
+x1 = 1.414
+x2 = -1.414
+stderr: <пусто>
+Код возврата: 0
+
+Тест 36
+Команда: python3 mathtool.py solve -a 0 -b 10000 -c -10000
+stdin: <пусто>
+stdout:
+Уравнение линейное
+x = 1.000
+stderr: <пусто>
+Код возврата: 0
+
+Тест 37
+Команда: python3 mathtool.py solve -a 0 -b 0 -c 7
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: это не уравнение, неизвестное отсутствует
+Код возврата: 1
+
+Тест 38
+Команда: python3 mathtool.py solve -a 50000 -b 1 -c 1
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: коэффициент A вне допустимого диапазона
+Код возврата: 1
+
+Тест 39
+Команда: python3 mathtool.py solve -a 1 -b -50000 -c 1
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: коэффициент B вне допустимого диапазона
+Код возврата: 1
+
+Тест 40
+Команда: python3 mathtool.py solve -a 1 -b 1 -c 50000
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: коэффициент C вне допустимого диапазона
+Код возврата: 1
+
+Тест 41
+Команда: python3 mathtool.py solve -a 1 -b 2
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: укажите все три коэффициента либо ни одного
+Код возврата: 1
+
+Тест 42
+Команда: python3 mathtool.py solve
+stdin: 
+1
+-3
+2
+stdout:
+Введите A: Введите B: Введите C: Уравнение квадратное
+D = 1
+x1 = 2.000
+x2 = 1.000
+stderr: <пусто>
+Код возврата: 0
+Примечание: Ввести вручную по очереди. Терминал сам отображает ввод и переносы строк; они не являются stdout программы.
+
+Тест 43
+Команда: python3 mathtool.py solve
+stdin: 
+1
+x
+2
+stdout:
+Введите A: Введите B: Введите C: 
+stderr:
+ОШИБКА: коэффициент не является целым числом
+Код возврата: 1
+Примечание: Ввести вручную. Пробел после последнего двоеточия — часть приглашения; перевода строки в stdout нет.
+
+Тест 44
+Команда: python3 mathtool.py stats --input numbers.txt
+stdin: <пусто>
+stdout:
+Количество: 3
+Сумма: 10.000
+Ср. арифм.: 3.333
+Сумма кв.: 42.000
+Ср. кв.: 3.742
+Дисперсия: 2.889
+СКО: 1.700
+Станд. откл.: 2.082
+Наименьшее: 1.000
+Наибольшее: 5.000
+Положительных: 3
+Отрицательных: 0
+stderr: <пусто>
+Код возврата: 0
+
+Тест 45
+Команда: echo '4 1 5' | python3 mathtool.py stats
+stdin: 4 1 5
+stdout:
+Количество: 3
+Сумма: 10.000
+Ср. арифм.: 3.333
+Сумма кв.: 42.000
+Ср. кв.: 3.742
+Дисперсия: 2.889
+СКО: 1.700
+Станд. откл.: 2.082
+Наименьшее: 1.000
+Наибольшее: 5.000
+Положительных: 3
+Отрицательных: 0
+stderr: <пусто>
+Код возврата: 0
+
+Тест 46
+Команда: echo '7' | python3 mathtool.py stats
+stdin: 7
+stdout:
+Количество: 1
+Сумма: 7.000
+Ср. арифм.: 7.000
+Сумма кв.: 49.000
+Ср. кв.: 7.000
+Дисперсия: 0.000
+СКО: 0.000
+Станд. откл.: НЕ СУЩЕСТВУЕТ
+Наименьшее: 7.000
+Наибольшее: 7.000
+Положительных: 1
+Отрицательных: 0
+stderr: <пусто>
+Код возврата: 0
+
+Тест 47
+Команда: echo '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20' | python3 mathtool.py stats
+stdin: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
+stdout:
+Количество: 20
+Сумма: 210.000
+Ср. арифм.: 10.500
+Сумма кв.: 2870.000
+Ср. кв.: 11.979
+Дисперсия: 33.250
+СКО: 5.766
+Станд. откл.: 5.916
+Наименьшее: 1.000
+Наибольшее: 20.000
+Положительных: 20
+Отрицательных: 0
+stderr: <пусто>
+Код возврата: 0
+
+Тест 48
+Команда: echo '-10000 10000' | python3 mathtool.py stats
+stdin: -10000 10000
+stdout:
+Количество: 2
+Сумма: 0.000
+Ср. арифм.: 0.000
+Сумма кв.: 200000000.000
+Ср. кв.: 10000.000
+Дисперсия: 100000000.000
+СКО: 10000.000
+Станд. откл.: 14142.136
+Наименьшее: -10000.000
+Наибольшее: 10000.000
+Положительных: 1
+Отрицательных: 1
+stderr: <пусто>
+Код возврата: 0
+
+Тест 49
+Команда: echo '-3 -2 -1' | python3 mathtool.py stats
+stdin: -3 -2 -1
+stdout:
+Количество: 3
+Сумма: -6.000
+Ср. арифм.: -2.000
+Сумма кв.: 14.000
+Ср. кв.: 2.160
+Дисперсия: 0.667
+СКО: 0.816
+Станд. откл.: 1.000
+Наименьшее: -3.000
+Наибольшее: -1.000
+Положительных: 0
+Отрицательных: 3
+stderr: <пусто>
+Код возврата: 0
+
+Тест 50
+Команда: echo '-2 0 2' | python3 mathtool.py stats
+stdin: -2 0 2
+stdout:
+Количество: 3
+Сумма: 0.000
+Ср. арифм.: 0.000
+Сумма кв.: 8.000
+Ср. кв.: 1.633
+Дисперсия: 2.667
+СКО: 1.633
+Станд. откл.: 2.000
+Наименьшее: -2.000
+Наибольшее: 2.000
+Положительных: 1
+Отрицательных: 1
+stderr: <пусто>
+Код возврата: 0
+
+Тест 51
+Команда: echo '0 0 0' | python3 mathtool.py stats
+stdin: 0 0 0
+stdout:
+Количество: 3
+Сумма: 0.000
+Ср. арифм.: 0.000
+Сумма кв.: 0.000
+Ср. кв.: 0.000
+Дисперсия: 0.000
+СКО: 0.000
+Станд. откл.: 0.000
+Наименьшее: 0.000
+Наибольшее: 0.000
+Положительных: 0
+Отрицательных: 0
+stderr: <пусто>
+Код возврата: 0
+
+Тест 52
+Команда: echo '5 5 5' | python3 mathtool.py stats
+stdin: 5 5 5
+stdout:
+Количество: 3
+Сумма: 15.000
+Ср. арифм.: 5.000
+Сумма кв.: 75.000
+Ср. кв.: 5.000
+Дисперсия: 0.000
+СКО: 0.000
+Станд. откл.: 0.000
+Наименьшее: 5.000
+Наибольшее: 5.000
+Положительных: 3
+Отрицательных: 0
+stderr: <пусто>
+Код возврата: 0
+
+Тест 53
+Команда: echo '9999.0001 9999.00011 9999.00012 9999.00013 9999.00014' | python3 mathtool.py stats
+stdin: 9999.0001 9999.00011 9999.00012 9999.00013 9999.00014
+stdout:
+Количество: 5
+Сумма: 49995.001
+Ср. арифм.: 9999.000
+Сумма кв.: 499900016.999
+Ср. кв.: 9999.000
+Дисперсия: 0.000
+СКО: 0.000
+Станд. откл.: 0.000
+Наименьшее: 9999.000
+Наибольшее: 9999.000
+Положительных: 5
+Отрицательных: 0
+stderr: <пусто>
+Код возврата: 0
+
+Тест 54
+Команда: printf '' | python3 mathtool.py stats
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: последовательность пуста
+Код возврата: 1
+
+Тест 55
+Команда: echo '1 2 abc' | python3 mathtool.py stats
+stdin: 1 2 abc
+stdout: <пусто>
+stderr:
+ОШИБКА: abc не является числом
+Код возврата: 1
+
+Тест 56
+Команда: echo '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21' | python3 mathtool.py stats
+stdin: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21
+stdout: <пусто>
+stderr:
+ОШИБКА: слишком много чисел
+Код возврата: 1
+
+Тест 57
+Команда: echo '1 10001 3' | python3 mathtool.py stats
+stdin: 1 10001 3
+stdout: <пусто>
+stderr:
+ОШИБКА: число вне допустимого диапазона
+Код возврата: 1
+
+Тест 58
+Команда: echo '1 nan 3' | python3 mathtool.py stats
+stdin: 1 nan 3
+stdout: <пусто>
+stderr:
+ОШИБКА: число должно быть конечным
+Код возврата: 1
+
+Тест 59
+Команда: echo '1 inf 3' | python3 mathtool.py stats
+stdin: 1 inf 3
+stdout: <пусто>
+stderr:
+ОШИБКА: число должно быть конечным
+Код возврата: 1
+
+Тест 60
+Команда: echo '1 -inf 3' | python3 mathtool.py stats
+stdin: 1 -inf 3
+stdout: <пусто>
+stderr:
+ОШИБКА: число должно быть конечным
+Код возврата: 1
+
+Тест 61
+Команда: python3 mathtool.py stats --input nosuch.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: файл не открывается
+Код возврата: 1
+
+Тест 62
+Команда: python3 mathtool.py series --func sqplus --terms 1
+stdin: <пусто>
+stdout:
+S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
+Слагаемых: 1
+Сумма ряда: 0.5000
+stderr: <пусто>
+Код возврата: 0
+
+Тест 63
+Команда: python3 mathtool.py series --func sqplus --terms 6
+stdin: <пусто>
+stdout:
+S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
+Слагаемых: 6
+Сумма ряда: 0.3526
+stderr: <пусто>
+Код возврата: 0
+
+Тест 64
+Команда: python3 mathtool.py series --func sqplus --eps 0.0001
+stdin: <пусто>
+stdout:
+S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
+Слагаемых: 100
+Сумма ряда: 0.3639
+stderr: <пусто>
+Код возврата: 0
+
+Тест 65
+Команда: python3 mathtool.py series --func third --eps 0.0001
+stdin: <пусто>
+stdout:
+S = 1/3 - 1/6 + 1/9 - 1/12 + ...
+Слагаемых: 3334
+Сумма ряда: 0.2310
+stderr: <пусто>
+Код возврата: 0
+
+Тест 66
+Команда: python3 mathtool.py series --func sqplus --terms 10000
+stdin: <пусто>
+stdout:
+S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...
+Слагаемых: 10000
+Сумма ряда: 0.3640
+stderr: <пусто>
+Код возврата: 0
+
+Тест 67
+Команда: python3 mathtool.py series --func third --terms 1
+stdin: <пусто>
+stdout:
+S = 1/3 - 1/6 + 1/9 - 1/12 + ...
+Слагаемых: 1
+Сумма ряда: 0.3333
+stderr: <пусто>
+Код возврата: 0
+
+Тест 68
+Команда: python3 mathtool.py series --func sqplus --terms 0
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество слагаемых вне диапазона
+Код возврата: 1
+
+Тест 69
+Команда: python3 mathtool.py series --func sqplus --terms 10001
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество слагаемых вне диапазона
+Код возврата: 1
+
+Тест 70
+Команда: python3 mathtool.py series --func sqplus --eps 0
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: точность вне диапазона
+Код возврата: 1
+
+Тест 71
+Команда: python3 mathtool.py series --func sqplus --eps 0.001
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: точность вне диапазона
+Код возврата: 1
+
+Тест 72
+Команда: python3 mathtool.py series --func sqplus --eps nan
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: точность вне диапазона
+Код возврата: 1
+
+Тест 73
+Команда: python3 mathtool.py series --func sqplus --eps inf
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: точность вне диапазона
+Код возврата: 1
+
+Тест 74
+Команда: python3 mathtool.py series --func third --eps 0.000001
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: точность не достигнута
+Код возврата: 1
+
+Тест 75
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 10
+stdin: <пусто>
+stdout:
+F(x) = x / (x + 1)
+Значение интеграла: 15.7335
+stderr: <пусто>
+Код возврата: 0
+
+Тест 76
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 100
+stdin: <пусто>
+stdout:
+F(x) = x / (x + 1)
+Значение интеграла: 16.8569
+stderr: <пусто>
+Код возврата: 0
+
+Тест 77
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 1000
+stdin: <пусто>
+stdout:
+F(x) = x / (x + 1)
+Значение интеграла: 16.9459
+stderr: <пусто>
+Код возврата: 0
+
+Тест 78
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 10000
+stdin: <пусто>
+stdout:
+F(x) = x / (x + 1)
+Значение интеграла: 16.9545
+stderr: <пусто>
+Код возврата: 0
+
+Тест 79
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 100000
+stdin: <пусто>
+stdout:
+F(x) = x / (x + 1)
+Значение интеграла: 16.9554
+stderr: <пусто>
+Код возврата: 0
+
+Тест 80
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 1
+stdin: <пусто>
+stdout:
+F(x) = x / (x + 1)
+Значение интеграла: 0.0000
+stderr: <пусто>
+Код возврата: 0
+
+Тест 81
+Команда: python3 mathtool.py integrate --func ratio --from 5 --to 10 --steps 1000
+stdin: <пусто>
+stdout:
+F(x) = x / (x + 1)
+Значение интеграла: 4.3937
+stderr: <пусто>
+Код возврата: 0
+
+Тест 82
+Команда: python3 mathtool.py integrate --func root --from -4.9 --to 4.9 --steps 100
+stdin: <пусто>
+stdout:
+F(x) = sqrt(x^2 + 1)
+Значение интеграла: 26.7991
+stderr: <пусто>
+Код возврата: 0
+
+Тест 83
+Команда: python3 mathtool.py integrate --func root --from -4.9 --to 4.9 --steps 1000
+stdin: <пусто>
+stdout:
+F(x) = sqrt(x^2 + 1)
+Значение интеграла: 26.7976
+stderr: <пусто>
+Код возврата: 0
+
+Тест 84
+Команда: python3 mathtool.py integrate --func root --from -4.9 --to 4.9 --steps 10000
+stdin: <пусто>
+stdout:
+F(x) = sqrt(x^2 + 1)
+Значение интеграла: 26.7975
+stderr: <пусто>
+Код возврата: 0
+
+Тест 85
+Команда: python3 mathtool.py integrate --func root --from -5 --to 5 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: предел вне промежутка
+Код возврата: 1
+
+Тест 86
+Команда: python3 mathtool.py integrate --func root --from -5.1 --to 4 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: предел вне промежутка
+Код возврата: 1
+
+Тест 87
+Команда: python3 mathtool.py integrate --func root --from -4 --to 5 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: предел вне промежутка
+Код возврата: 1
+
+Тест 88
+Команда: python3 mathtool.py integrate --func root --from -4 --to 5.1 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: предел вне промежутка
+Код возврата: 1
+
+Тест 89
+Команда: python3 mathtool.py integrate --func ratio --from -1 --to 20 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: предел вне промежутка
+Код возврата: 1
+
+Тест 90
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 21 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: предел вне промежутка
+Код возврата: 1
+
+Тест 91
+Команда: python3 mathtool.py integrate --func ratio --from 4 --to 1 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: начальный предел не меньше конечного
+Код возврата: 1
+
+Тест 92
+Команда: python3 mathtool.py integrate --func ratio --from 4 --to 4 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: начальный предел не меньше конечного
+Код возврата: 1
+
+Тест 93
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 0
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество шагов вне диапазона
+Код возврата: 1
+
+Тест 94
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 100001
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество шагов вне диапазона
+Код возврата: 1
+
+Тест 95
+Команда: python3 mathtool.py integrate --func ratio --from nan --to 20 --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: пределы должны быть конечными числами
+Код возврата: 1
+
+Тест 96
+Команда: python3 mathtool.py integrate --func ratio --from 0 --to inf --steps 100
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: пределы должны быть конечными числами
+Код возврата: 1
+
+
+Лабораторная работа № 3 — обработка массивов
+
+Запуски из корня проекта в macOS. Время в stderr для успешных sort меняется при каждом запуске: <время> означает число секунд с шестью знаками после точки. При вводе с клавиатуры подсказка выводится в stderr. Проверять код через echo $? сразу после команды.
+
+Тест ЛР3-01
+Команда: python3 mathtool.py fill -c 5 --seed 42
+stdin: <пусто>
+stdout:
+63 -72 -94 89 -30
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-02
+Команда: python3 mathtool.py fill -c 5 --seed 42
+stdin: <пусто>
+stdout:
+63 -72 -94 89 -30
+stderr: <пусто>
+Код возврата: 0
+Дополнительно: Повтор предыдущего теста: результат должен совпасть.
+
+Тест ЛР3-03
+Команда: python3 mathtool.py fill -c 0
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест ЛР3-04
+Команда: python3 mathtool.py fill -c 1000001
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест ЛР3-05
+Команда: python3 mathtool.py fill -c 5 --min 10 --max -10
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: недопустимые границы генерации
+Код возврата: 1
+
+Тест ЛР3-06
+Команда: python3 mathtool.py fill -c 5 --min -101
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: недопустимые границы генерации
+Код возврата: 1
+
+Тест ЛР3-07
+Команда: python3 mathtool.py fill -c 5 --max 101
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: недопустимые границы генерации
+Код возврата: 1
+
+Тест ЛР3-08
+Команда: python3 mathtool.py fill -c 3 --min 7 --max 7
+stdin: <пусто>
+stdout:
+7 7 7
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-09
+Команда: python3 mathtool.py fill -c 5 --seed 42 -o fill_check.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 5 в файл fill_check.txt
+stderr: <пусто>
+Код возврата: 0
+Дополнительно: Содержимое fill_check.txt: 63 -72 -94 89 -30 (с переводом строки).
+
+Тест ЛР3-10
+Команда: python3 mathtool.py sort -m bubble -i example.txt --order asc
+stdin: <пусто>
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-11
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: 3 1 3 2 1
+stdout:
+1 1 2 3 3
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-12
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: 1 2 3 4 5
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-13
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: 5 4 3 2 1
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-14
+Команда: printf '7\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-15
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: -100 100 0 -100 100
+stdout:
+-100 -100 0 100 100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-16
+Команда: python3 mathtool.py sort -m bubble -i example.txt --order desc
+stdin: <пусто>
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-17
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: 3 1 3 2 1
+stdout:
+3 3 2 1 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-18
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: 1 2 3 4 5
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-19
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: 5 4 3 2 1
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-20
+Команда: printf '7\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-21
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: -100 100 0 -100 100
+stdout:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-22
+Команда: python3 mathtool.py sort -m selection -i example.txt --order asc
+stdin: <пусто>
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-23
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m selection --order asc
+stdin: 3 1 3 2 1
+stdout:
+1 1 2 3 3
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-24
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m selection --order asc
+stdin: 1 2 3 4 5
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-25
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m selection --order asc
+stdin: 5 4 3 2 1
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-26
+Команда: printf '7\n' | python3 mathtool.py sort -m selection --order asc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-27
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m selection --order asc
+stdin: -100 100 0 -100 100
+stdout:
+-100 -100 0 100 100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-28
+Команда: python3 mathtool.py sort -m selection -i example.txt --order desc
+stdin: <пусто>
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-29
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m selection --order desc
+stdin: 3 1 3 2 1
+stdout:
+3 3 2 1 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-30
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m selection --order desc
+stdin: 1 2 3 4 5
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-31
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m selection --order desc
+stdin: 5 4 3 2 1
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-32
+Команда: printf '7\n' | python3 mathtool.py sort -m selection --order desc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-33
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m selection --order desc
+stdin: -100 100 0 -100 100
+stdout:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-34
+Команда: python3 mathtool.py sort -m insertion -i example.txt --order asc
+stdin: <пусто>
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-35
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: 3 1 3 2 1
+stdout:
+1 1 2 3 3
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-36
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: 1 2 3 4 5
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-37
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: 5 4 3 2 1
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-38
+Команда: printf '7\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-39
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: -100 100 0 -100 100
+stdout:
+-100 -100 0 100 100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-40
+Команда: python3 mathtool.py sort -m insertion -i example.txt --order desc
+stdin: <пусто>
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-41
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: 3 1 3 2 1
+stdout:
+3 3 2 1 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-42
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: 1 2 3 4 5
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-43
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: 5 4 3 2 1
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-44
+Команда: printf '7\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-45
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: -100 100 0 -100 100
+stdout:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-46
+Команда: python3 mathtool.py sort -m counting -i example.txt --order asc
+stdin: <пусто>
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-47
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m counting --order asc
+stdin: 3 1 3 2 1
+stdout:
+1 1 2 3 3
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-48
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m counting --order asc
+stdin: 1 2 3 4 5
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-49
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m counting --order asc
+stdin: 5 4 3 2 1
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-50
+Команда: printf '7\n' | python3 mathtool.py sort -m counting --order asc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-51
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m counting --order asc
+stdin: -100 100 0 -100 100
+stdout:
+-100 -100 0 100 100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-52
+Команда: python3 mathtool.py sort -m counting -i example.txt --order desc
+stdin: <пусто>
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-53
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m counting --order desc
+stdin: 3 1 3 2 1
+stdout:
+3 3 2 1 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-54
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m counting --order desc
+stdin: 1 2 3 4 5
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-55
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m counting --order desc
+stdin: 5 4 3 2 1
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-56
+Команда: printf '7\n' | python3 mathtool.py sort -m counting --order desc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-57
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m counting --order desc
+stdin: -100 100 0 -100 100
+stdout:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-58
+Команда: python3 mathtool.py sort -m selection -i example.txt -o example_sorted.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 5 в файл example_sorted.txt
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+Дополнительно: Содержимое example_sorted.txt: -76 -5 24 43 81 (с переводом строки).
+
+Тест ЛР3-59
+Команда: python3 mathtool.py sort -m counting
+stdin: 5, 3, 8, -2; затем пустая строка (вручную)
+stdout:
+-2 3 5 8
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-60
+Команда: printf '\n' | python3 mathtool.py sort -m counting
+stdin: <пустая строка>
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест ЛР3-61
+Команда: printf '1 abc\n' | python3 mathtool.py sort -m counting
+stdin: 1 abc
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: abc не является целым числом
+Код возврата: 1
+
+Тест ЛР3-62
+Команда: printf '1 2.5\n' | python3 mathtool.py sort -m counting
+stdin: 1 2.5
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: 2.5 не является целым числом
+Код возврата: 1
+
+Тест ЛР3-63
+Команда: printf '101\n' | python3 mathtool.py sort -m counting
+stdin: 101
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: элемент вне диапазона -100..100
+Код возврата: 1
+
+Тест ЛР3-64
+Команда: printf '-101\n' | python3 mathtool.py sort -m counting
+stdin: -101
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: элемент вне диапазона -100..100
+Код возврата: 1
+
+Тест ЛР3-65
+Команда: python3 mathtool.py search -v 43 -i example_sorted.txt
+stdin: <пусто>
+stdout:
+Значение 43 имеет элемент с индексом 4.
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-66
+Команда: python3 mathtool.py search -v 15 -i example_sorted.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+Значение 15 не найдено.
+Код возврата: 1
+
+Тест ЛР3-67
+Команда: python3 mathtool.py search -v 43 -i example.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: массив не упорядочен по возрастанию
+Код возврата: 1
+
+Тест ЛР3-68
+Команда: python3 mathtool.py search -v 1001 -i example_sorted.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: искомое значение вне допустимого диапазона
+Код возврата: 1
+
+Тест ЛР3-69
+Команда: printf '1, 3, 5\n' | python3 mathtool.py search -v 3
+stdin: 1, 3, 5
+stdout:
+Значение 3 имеет элемент с индексом 2.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Код возврата: 0
+
+Тест ЛР3-70
+Команда: printf '7\n' | python3 mathtool.py search -v 7
+stdin: 7
+stdout:
+Значение 7 имеет элемент с индексом 1.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Код возврата: 0
+
+Тест ЛР3-71
+Команда: python3 mathtool.py fill
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-72
+Команда: python3 mathtool.py fill -c abc
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-73
+Команда: python3 mathtool.py fill -c
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-74
+Команда: python3 mathtool.py fill -c 5 --unknown
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-75
+Команда: python3 mathtool.py sort
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-76
+Команда: python3 mathtool.py sort -m unknown
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-77
+Команда: python3 mathtool.py sort -m bubble --order invalid
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-78
+Команда: python3 mathtool.py sort -m bubble -i
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-79
+Команда: python3 mathtool.py search
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-80
+Команда: python3 mathtool.py search -v abc
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-81
+Команда: python3 mathtool.py search -v
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-82
+Команда: python3 mathtool.py search -v 1 --unknown
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-83
+Команда: python3 mathtool.py sort -m bubble -i nosuch.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение ОШИБКА: о невозможности чтения/записи; сверить точный текст на Mac>
+Код возврата: 1
+
+Тест ЛР3-84
+Команда: python3 mathtool.py fill -c 5 -o nosuch_dir_lab3/out.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение ОШИБКА: о невозможности чтения/записи; сверить точный текст на Mac>
+Код возврата: 1
+
+Тест ЛР3-85
+Команда: python3 mathtool.py fill --help
+stdin: <пусто>
+stdout:
+<справка команды; сверить точный текст на Mac>
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-86
+Команда: python3 mathtool.py sort --help
+stdin: <пусто>
+stdout:
+<справка команды; сверить точный текст на Mac>
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-87
+Команда: python3 mathtool.py search --help
+stdin: <пусто>
+stdout:
+<справка команды; сверить точный текст на Mac>
+stderr: <пусто>
+Код возврата: 0
+
+Повторить тесты предыдущих работ. Общая справка и сообщения argparse со списком команд теперь должны содержать fill, sort и search. Обновить эти ожидаемые строки в старых тестах, сохранив сами сценарии.
+
+Сравнение времени сортировок (секунды)
+Размер | Метод | Замер 1 | Замер 2 | Замер 3 | Среднее
+1000 | bubble | 0.035614 | 0.035275 | 0.034771 | 0.035220
+1000 | selection | 0.022188 | 0.022095 | 0.022794 | 0.022359
+1000 | insertion | 0.019299 | 0.020497 | 0.019235 | 0.019677
+1000 | counting | 0.000071 | 0.000071 | 0.000071 | 0.000071
+3000 | bubble | 0.340383 | 0.337866 | 0.342297 | 0.340182
+3000 | selection | 0.204716 | 0.201687 | 0.200585 | 0.202329
+3000 | insertion | 0.185597 | 0.187152 | 0.292888 | 0.221879
+3000 | counting | 0.000190 | 0.000187 | 0.000189 | 0.000189
+10000 | bubble | 3.929560 | 3.836164 | 3.936111 | 3.900612
+10000 | selection | 2.272514 | 2.264611 | 2.233095 | 2.256740
+10000 | insertion | 2.061357 | 2.048004 | 2.057491 | 2.055617
+10000 | counting | 0.000607 | 0.000611 | 0.000605 | 0.000608
+
+Все 36 выходных массивов совпали с эталоном и друг с другом при одинаковом размере.
+Вывод:
+При 1000 элементах быстрее всего: counting (0.000071 с).
+При 3000 элементах быстрее всего: counting (0.000189 с).
+При 10000 элементах быстрее всего: counting (0.000608 с).
+bubble: при росте размера от 1000 до 10000 среднее время изменилось с 0.035220 до 3.900612 с.
+selection: при росте размера от 1000 до 10000 среднее время изменилось с 0.022359 до 2.256740 с.
+insertion: при росте размера от 1000 до 10000 среднее время изменилось с 0.019677 до 2.055617 с.
+counting: при росте размера от 1000 до 10000 среднее время изменилось с 0.000071 до 0.000608 с.
+
+Лабораторная работа № 3 — обработка массивов
+
+Запуски из корня проекта в macOS. Время в stderr для успешных sort меняется при каждом запуске: <время> означает число секунд с шестью знаками после точки. При вводе с клавиатуры подсказка выводится в stderr. Проверять код через echo $? сразу после команды.
+
+Тест ЛР3-01
+Команда: python3 mathtool.py fill -c 5 --seed 42
+stdin: <пусто>
+stdout:
+63 -72 -94 89 -30
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-02
+Команда: python3 mathtool.py fill -c 5 --seed 42
+stdin: <пусто>
+stdout:
+63 -72 -94 89 -30
+stderr: <пусто>
+Код возврата: 0
+Дополнительно: Повтор предыдущего теста: результат должен совпасть.
+
+Тест ЛР3-03
+Команда: python3 mathtool.py fill -c 0
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест ЛР3-04
+Команда: python3 mathtool.py fill -c 1000001
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест ЛР3-05
+Команда: python3 mathtool.py fill -c 5 --min 10 --max -10
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: недопустимые границы генерации
+Код возврата: 1
+
+Тест ЛР3-06
+Команда: python3 mathtool.py fill -c 5 --min -101
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: недопустимые границы генерации
+Код возврата: 1
+
+Тест ЛР3-07
+Команда: python3 mathtool.py fill -c 5 --max 101
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: недопустимые границы генерации
+Код возврата: 1
+
+Тест ЛР3-08
+Команда: python3 mathtool.py fill -c 3 --min 7 --max 7
+stdin: <пусто>
+stdout:
+7 7 7
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-09
+Команда: python3 mathtool.py fill -c 5 --seed 42 -o fill_check.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 5 в файл fill_check.txt
+stderr: <пусто>
+Код возврата: 0
+Дополнительно: Содержимое fill_check.txt: 63 -72 -94 89 -30 (с переводом строки).
+
+Тест ЛР3-10
+Команда: python3 mathtool.py sort -m bubble -i example.txt --order asc
+stdin: <пусто>
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-11
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: 3 1 3 2 1
+stdout:
+1 1 2 3 3
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-12
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: 1 2 3 4 5
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-13
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: 5 4 3 2 1
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-14
+Команда: printf '7\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-15
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m bubble --order asc
+stdin: -100 100 0 -100 100
+stdout:
+-100 -100 0 100 100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-16
+Команда: python3 mathtool.py sort -m bubble -i example.txt --order desc
+stdin: <пусто>
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-17
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: 3 1 3 2 1
+stdout:
+3 3 2 1 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-18
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: 1 2 3 4 5
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-19
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: 5 4 3 2 1
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-20
+Команда: printf '7\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-21
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m bubble --order desc
+stdin: -100 100 0 -100 100
+stdout:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (bubble): <время> с
+Код возврата: 0
+
+Тест ЛР3-22
+Команда: python3 mathtool.py sort -m selection -i example.txt --order asc
+stdin: <пусто>
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-23
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m selection --order asc
+stdin: 3 1 3 2 1
+stdout:
+1 1 2 3 3
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-24
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m selection --order asc
+stdin: 1 2 3 4 5
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-25
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m selection --order asc
+stdin: 5 4 3 2 1
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-26
+Команда: printf '7\n' | python3 mathtool.py sort -m selection --order asc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-27
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m selection --order asc
+stdin: -100 100 0 -100 100
+stdout:
+-100 -100 0 100 100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-28
+Команда: python3 mathtool.py sort -m selection -i example.txt --order desc
+stdin: <пусто>
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-29
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m selection --order desc
+stdin: 3 1 3 2 1
+stdout:
+3 3 2 1 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-30
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m selection --order desc
+stdin: 1 2 3 4 5
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-31
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m selection --order desc
+stdin: 5 4 3 2 1
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-32
+Команда: printf '7\n' | python3 mathtool.py sort -m selection --order desc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-33
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m selection --order desc
+stdin: -100 100 0 -100 100
+stdout:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (selection): <время> с
+Код возврата: 0
+
+Тест ЛР3-34
+Команда: python3 mathtool.py sort -m insertion -i example.txt --order asc
+stdin: <пусто>
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-35
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: 3 1 3 2 1
+stdout:
+1 1 2 3 3
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-36
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: 1 2 3 4 5
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-37
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: 5 4 3 2 1
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-38
+Команда: printf '7\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-39
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m insertion --order asc
+stdin: -100 100 0 -100 100
+stdout:
+-100 -100 0 100 100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-40
+Команда: python3 mathtool.py sort -m insertion -i example.txt --order desc
+stdin: <пусто>
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-41
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: 3 1 3 2 1
+stdout:
+3 3 2 1 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-42
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: 1 2 3 4 5
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-43
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: 5 4 3 2 1
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-44
+Команда: printf '7\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-45
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m insertion --order desc
+stdin: -100 100 0 -100 100
+stdout:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (insertion): <время> с
+Код возврата: 0
+
+Тест ЛР3-46
+Команда: python3 mathtool.py sort -m counting -i example.txt --order asc
+stdin: <пусто>
+stdout:
+-76 -5 24 43 81
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-47
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m counting --order asc
+stdin: 3 1 3 2 1
+stdout:
+1 1 2 3 3
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-48
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m counting --order asc
+stdin: 1 2 3 4 5
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-49
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m counting --order asc
+stdin: 5 4 3 2 1
+stdout:
+1 2 3 4 5
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-50
+Команда: printf '7\n' | python3 mathtool.py sort -m counting --order asc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-51
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m counting --order asc
+stdin: -100 100 0 -100 100
+stdout:
+-100 -100 0 100 100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-52
+Команда: python3 mathtool.py sort -m counting -i example.txt --order desc
+stdin: <пусто>
+stdout:
+81 43 24 -5 -76
+Массив отсортирован.
+stderr:
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-53
+Команда: printf '3 1 3 2 1\n' | python3 mathtool.py sort -m counting --order desc
+stdin: 3 1 3 2 1
+stdout:
+3 3 2 1 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-54
+Команда: printf '1 2 3 4 5\n' | python3 mathtool.py sort -m counting --order desc
+stdin: 1 2 3 4 5
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-55
+Команда: printf '5 4 3 2 1\n' | python3 mathtool.py sort -m counting --order desc
+stdin: 5 4 3 2 1
+stdout:
+5 4 3 2 1
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-56
+Команда: printf '7\n' | python3 mathtool.py sort -m counting --order desc
+stdin: 7
+stdout:
+7
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-57
+Команда: printf '-100 100 0 -100 100\n' | python3 mathtool.py sort -m counting --order desc
+stdin: -100 100 0 -100 100
+stdout:
+100 100 0 -100 -100
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-58
+Команда: python3 mathtool.py sort -m selection -i example.txt -o example_sorted.txt
+stdin: <пусто>
+stdout:
+Записано элементов: 5 в файл example_sorted.txt
+Массив отсортирован.
+stderr:
+Время операции sort (selection): <время> с
+Код возврата: 0
+Дополнительно: Содержимое example_sorted.txt: -76 -5 24 43 81 (с переводом строки).
+
+Тест ЛР3-59
+Команда: python3 mathtool.py sort -m counting
+stdin: 5, 3, 8, -2; затем пустая строка (вручную)
+stdout:
+-2 3 5 8
+Массив отсортирован.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Время операции sort (counting): <время> с
+Код возврата: 0
+
+Тест ЛР3-60
+Команда: printf '\n' | python3 mathtool.py sort -m counting
+stdin: <пустая строка>
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: количество элементов вне диапазона 1..1000000
+Код возврата: 1
+
+Тест ЛР3-61
+Команда: printf '1 abc\n' | python3 mathtool.py sort -m counting
+stdin: 1 abc
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: abc не является целым числом
+Код возврата: 1
+
+Тест ЛР3-62
+Команда: printf '1 2.5\n' | python3 mathtool.py sort -m counting
+stdin: 1 2.5
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: 2.5 не является целым числом
+Код возврата: 1
+
+Тест ЛР3-63
+Команда: printf '101\n' | python3 mathtool.py sort -m counting
+stdin: 101
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: элемент вне диапазона -100..100
+Код возврата: 1
+
+Тест ЛР3-64
+Команда: printf '-101\n' | python3 mathtool.py sort -m counting
+stdin: -101
+stdout: <пусто>
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+ОШИБКА: элемент вне диапазона -100..100
+Код возврата: 1
+
+Тест ЛР3-65
+Команда: python3 mathtool.py search -v 43 -i example_sorted.txt
+stdin: <пусто>
+stdout:
+Значение 43 имеет элемент с индексом 4.
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-66
+Команда: python3 mathtool.py search -v 15 -i example_sorted.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+Значение 15 не найдено.
+Код возврата: 1
+
+Тест ЛР3-67
+Команда: python3 mathtool.py search -v 43 -i example.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: массив не упорядочен по возрастанию
+Код возврата: 1
+
+Тест ЛР3-68
+Команда: python3 mathtool.py search -v 1001 -i example_sorted.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+ОШИБКА: искомое значение вне допустимого диапазона
+Код возврата: 1
+
+Тест ЛР3-69
+Команда: printf '1, 3, 5\n' | python3 mathtool.py search -v 3
+stdin: 1, 3, 5
+stdout:
+Значение 3 имеет элемент с индексом 2.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Код возврата: 0
+
+Тест ЛР3-70
+Команда: printf '7\n' | python3 mathtool.py search -v 7
+stdin: 7
+stdout:
+Значение 7 имеет элемент с индексом 1.
+stderr:
+Введите целые числа. Для завершения введите пустую строку.
+Код возврата: 0
+
+Тест ЛР3-71
+Команда: python3 mathtool.py fill
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-72
+Команда: python3 mathtool.py fill -c abc
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-73
+Команда: python3 mathtool.py fill -c
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-74
+Команда: python3 mathtool.py fill -c 5 --unknown
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-75
+Команда: python3 mathtool.py sort
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-76
+Команда: python3 mathtool.py sort -m unknown
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-77
+Команда: python3 mathtool.py sort -m bubble --order invalid
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-78
+Команда: python3 mathtool.py sort -m bubble -i
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-79
+Команда: python3 mathtool.py search
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-80
+Команда: python3 mathtool.py search -v abc
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-81
+Команда: python3 mathtool.py search -v
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-82
+Команда: python3 mathtool.py search -v 1 --unknown
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение argparse: сверить точный текст с локальной версией Python>
+Код возврата: 2
+
+Тест ЛР3-83
+Команда: python3 mathtool.py sort -m bubble -i nosuch.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение ОШИБКА: о невозможности чтения/записи; сверить точный текст на Mac>
+Код возврата: 1
+
+Тест ЛР3-84
+Команда: python3 mathtool.py fill -c 5 -o nosuch_dir_lab3/out.txt
+stdin: <пусто>
+stdout: <пусто>
+stderr:
+<сообщение ОШИБКА: о невозможности чтения/записи; сверить точный текст на Mac>
+Код возврата: 1
+
+Тест ЛР3-85
+Команда: python3 mathtool.py fill --help
+stdin: <пусто>
+stdout:
+<справка команды; сверить точный текст на Mac>
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-86
+Команда: python3 mathtool.py sort --help
+stdin: <пусто>
+stdout:
+<справка команды; сверить точный текст на Mac>
+stderr: <пусто>
+Код возврата: 0
+
+Тест ЛР3-87
+Команда: python3 mathtool.py search --help
+stdin: <пусто>
+stdout:
+<справка команды; сверить точный текст на Mac>
+stderr: <пусто>
+Код возврата: 0
+
+Повторить тесты предыдущих работ. Общая справка и сообщения argparse со списком команд теперь должны содержать fill, sort и search. Обновить эти ожидаемые строки в старых тестах, сохранив сами сценарии.
+
+Сравнение времени сортировок (секунды)
+Размер | Метод | Замер 1 | Замер 2 | Замер 3 | Среднее
+1000 | bubble | 0.035614 | 0.035275 | 0.034771 | 0.035220
+1000 | selection | 0.022188 | 0.022095 | 0.022794 | 0.022359
+1000 | insertion | 0.019299 | 0.020497 | 0.019235 | 0.019677
+1000 | counting | 0.000071 | 0.000071 | 0.000071 | 0.000071
+3000 | bubble | 0.340383 | 0.337866 | 0.342297 | 0.340182
+3000 | selection | 0.204716 | 0.201687 | 0.200585 | 0.202329
+3000 | insertion | 0.185597 | 0.187152 | 0.292888 | 0.221879
+3000 | counting | 0.000190 | 0.000187 | 0.000189 | 0.000189
+10000 | bubble | 3.929560 | 3.836164 | 3.936111 | 3.900612
+10000 | selection | 2.272514 | 2.264611 | 2.233095 | 2.256740
+10000 | insertion | 2.061357 | 2.048004 | 2.057491 | 2.055617
+10000 | counting | 0.000607 | 0.000611 | 0.000605 | 0.000608
+
+Все 36 выходных массивов совпали с эталоном и друг с другом при одинаковом размере.
+Вывод:
+При 1000 элементах быстрее всего: counting (0.000071 с).
+При 3000 элементах быстрее всего: counting (0.000189 с).
+При 10000 элементах быстрее всего: counting (0.000608 с).
+bubble: при росте размера от 1000 до 10000 среднее время изменилось с 0.035220 до 3.900612 с.
+selection: при росте размера от 1000 до 10000 среднее время изменилось с 0.022359 до 2.256740 с.
+insertion: при росте размера от 1000 до 10000 среднее время изменилось с 0.019677 до 2.055617 с.
+counting: при росте размера от 1000 до 10000 среднее время изменилось с 0.000071 до 0.000608 с.
