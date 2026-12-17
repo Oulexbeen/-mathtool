@@ -44,3 +44,34 @@ def generate(count, low=MIN_VALUE, high=MAX_VALUE, seed=None):
         values.append(random.randint(low, high))
 
     return values
+
+def check_search(value):
+    """Проверяет допустимость искомого числа."""
+    if abs(value) > MAX_SEARCH:
+        raise ValueError("искомое значение вне допустимого диапазона")
+
+
+def check_sorted(values):
+    """Проверяет упорядоченность массива по возрастанию."""
+    for i in range(len(values) - 1):
+        if values[i] > values[i + 1]:
+            raise ValueError("массив не упорядочен по возрастанию")
+
+
+def binary_search(values, target):
+    """Возвращает индекс найденного элемента или None."""
+    left = 0
+    right = len(values) - 1
+
+    while left <= right:
+        middle = (left + right) // 2
+
+        if values[middle] == target:
+            return middle
+
+        if values[middle] < target:
+            left = middle + 1
+        else:
+            right = middle - 1
+
+    return None

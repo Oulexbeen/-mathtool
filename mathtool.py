@@ -257,9 +257,32 @@ def handle_sort(args):
     return 0
 
 
+
 def handle_search(args):
     """Обрабатывает команду двоичного поиска."""
-    raise ValueError("команда пока не реализована")
+
+    arrays.check_search(args.value)
+
+    values = read_array(args.input)
+
+    arrays.check_sorted(values)
+
+    index = arrays.binary_search(values, args.value)
+
+    if index is None:
+        print(
+            f"Значение {args.value} не найдено.",
+            file=sys.stderr
+        )
+        return 1
+
+    print(
+        f"Значение {args.value} имеет элемент "
+        f"с индексом {index + 1}."
+    )
+
+    return 0
+
 
 
 # Таблица обработчиков команд
