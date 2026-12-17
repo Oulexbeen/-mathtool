@@ -1,14 +1,71 @@
 import argparse
 from calc import series, integration, arrays, sorting
 
+HELP_EXAMPLES = """
+ПРИМЕРЫ ИСПОЛЬЗОВАНИЯ
+
+Лабораторная работа № 2:
+
+  Решение уравнения:
+    python3 mathtool.py solve -a 1 -b -3 -c 2
+
+  Ввод коэффициентов с клавиатуры:
+    python3 mathtool.py solve
+
+  Статистика:
+    python3 mathtool.py stats --input numbers.txt
+
+  Сумма ряда по количеству слагаемых:
+    python3 mathtool.py series --func sqplus --terms 6
+
+  Сумма ряда по точности:
+    python3 mathtool.py series --func third --eps 0.0001
+
+  Численное интегрирование:
+    python3 mathtool.py integrate --func ratio --from 0 --to 20 --steps 1000
+
+Лабораторная работа № 3:
+
+  Генерация массива:
+    python3 mathtool.py fill -c 5 --seed 42
+
+  Генерация массива в файл:
+    python3 mathtool.py fill -c 20 --seed 1 -o small.txt
+
+  Сортировка по возрастанию:
+    python3 mathtool.py sort -m bubble -i example.txt
+
+  Сортировка по убыванию:
+    python3 mathtool.py sort -m counting -i example.txt --order desc
+
+  Сортировка с записью в файл:
+    python3 mathtool.py sort -m selection -i example.txt -o example_sorted.txt
+
+  Двоичный поиск:
+    python3 mathtool.py search -v 43 -i example_sorted.txt
+
+  Доступные сортировки:
+    bubble, selection, insertion, counting
+
+Коды возврата:
+  0 - успешное выполнение
+  1 - ошибка данных или элемент не найден
+  2 - ошибка параметров командной строки
+"""
+
+
 
 def build_parser():
     """Создаёт и возвращает разборщик аргументов командной строки."""
+    
     parser = argparse.ArgumentParser(
         prog="mathtool",
-        description="Расчёты над уравнениями и числовыми последовательностями",
+        description="Математическое консольное приложение",
+        epilog=HELP_EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False
     )
+
 
     subparsers = parser.add_subparsers(dest="command")
 # Настройка команды solve
