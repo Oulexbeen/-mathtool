@@ -1,4 +1,3 @@
-
 from calc.arrays import MIN_VALUE, MAX_VALUE
 
 
@@ -57,9 +56,35 @@ def insertion(values, descending=False):
         values[j] = current
 
 
+def counting(values, descending=False):
+    """Сортирует массив методом подсчёта."""
+
+    # Создаём счётчики для всех допустимых значений
+    counts = [0] * (MAX_VALUE - MIN_VALUE + 1)
+
+    # Подсчитываем количество каждого числа
+    for value in values:
+        counts[value - MIN_VALUE] += 1
+
+    # Определяем направление обхода счётчиков
+    indices = range(len(counts))
+
+    if descending:
+        indices = reversed(indices)
+
+    # Восстанавливаем массив
+    k = 0
+
+    for i in indices:
+        for j in range(counts[i]):
+            values[k] = i + MIN_VALUE
+            k += 1
+
+
 # Таблица доступных сортировок
 METHODS = {
     "bubble": bubble,
     "selection": selection,
     "insertion": insertion,
+    "counting": counting,
 }
