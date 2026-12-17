@@ -2,7 +2,7 @@ import sys
 import math
 from calc import equation, stats, series, integration, arrays, sorting
 from cli import build_parser
-
+import time
 MAX_VALUE = 10000
 
 
@@ -238,6 +238,24 @@ def handle_fill(args):
     return 0
 
 
+def measure(name, operation, parameters):
+    """Измеряет время выполнения расчётной операции."""
+
+    start = time.perf_counter()
+
+    result = operation(*parameters)
+
+    elapsed = time.perf_counter() - start
+
+    print(
+        f"Время операции {name}: {elapsed:.6f} с",
+        file=sys.stderr
+    )
+
+    return result
+
+
+
 
 
 def handle_sort(args):
@@ -248,13 +266,18 @@ def handle_sort(args):
     method = sorting.METHODS[args.method]
     descending = args.order == "desc"
 
-    method(values, descending)
+    measure(
+        f"sort ({args.method})",
+        method,
+        [values, descending]
+    )
 
     write_array(values, args.output)
 
     print("Массив отсортирован.")
 
     return 0
+
 
 
 
